@@ -1,0 +1,28 @@
+
+name: Seed Database
+
+on:
+  workflow_dispatch:
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        working-directory: EmployeeProjectManagementSystem/backend
+        run: npm install
+
+      - name: Seed database
+        working-directory: EmployeeProjectManagementSystem/backend
+        run: npm run seed
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
