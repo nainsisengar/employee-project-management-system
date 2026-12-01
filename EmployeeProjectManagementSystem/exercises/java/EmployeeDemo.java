@@ -1,0 +1,8 @@
+import java.time.*;import java.util.*;
+interface Workable{void describeWork();}
+class Employee implements Workable{private int id;private String name;private LocalDate joiningDate;
+ public Employee(int id,String name,LocalDate joiningDate){if(name==null||name.isBlank()||joiningDate==null||joiningDate.isAfter(LocalDate.now()))throw new IllegalArgumentException("Invalid employee details");this.id=id;this.name=name;this.joiningDate=joiningDate;}
+ public int getId(){return id;}public void setId(int id){this.id=id;}public String getName(){return name;}public void setName(String n){if(n==null||n.isBlank())throw new IllegalArgumentException("Name required");name=n;}public LocalDate getJoiningDate(){return joiningDate;}public void setJoiningDate(LocalDate d){if(d==null||d.isAfter(LocalDate.now()))throw new IllegalArgumentException("Invalid date");joiningDate=d;}
+ public int calculateYearsOfService(){return Period.between(joiningDate,LocalDate.now()).getYears();}public void describeWork(){System.out.println(name+" works in the organisation.");}public String toString(){return id+" - "+name+" ("+calculateYearsOfService()+" years)";}}
+class Manager extends Employee{private String team;Manager(int id,String n,LocalDate d,String team){super(id,n,d);this.team=team;}@Override public void describeWork(){System.out.println(getName()+" manages "+team);}}
+public class EmployeeDemo{public static void main(String[]args){try{List<Employee> staff=new ArrayList<>();staff.add(new Employee(1,"Aarav",LocalDate.of(2021,4,12)));staff.add(new Manager(2,"Maya",LocalDate.of(2019,8,1),"Platform"));for(Employee e:staff){System.out.println(e);e.describeWork();}}catch(IllegalArgumentException e){System.err.println(e.getMessage());}}}

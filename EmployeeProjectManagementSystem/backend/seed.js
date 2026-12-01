@@ -1,0 +1,7 @@
+import dotenv from 'dotenv';import mongoose from 'mongoose';import bcrypt from 'bcryptjs';import {User,Employee,Project,Task} from './models.js';dotenv.config();await mongoose.connect(process.env.MONGO_URI);
+if(await User.countDocuments()){console.log('Users already exist; skipping seed');process.exit(0);}
+const emps=await Employee.create([{name:'Alex Morgan',email:'admin@example.com',department:'Operations',designation:'Administrator'},{name:'Jordan Lee',email:'manager@example.com',department:'Engineering',designation:'Project Manager'},{name:'Taylor Smith',email:'employee@example.com',department:'Engineering',designation:'Developer'}]);
+for(const [i,role,pw] of [[0,'Admin','Admin123!'],[1,'Manager','Manager123!'],[2,'Employee','Employee123!']])await User.create({name:emps[i].name,email:emps[i].email,password:await bcrypt.hash(pw,12),role,employee:emps[i]._id});
+const p=await Project.create({name:'Internal Portal Revamp',description:'Improve the employee portal.',manager:emps[1]._id,team:[emps[1]._id,emps[2]._id],status:'Active',dueDate:new Date(Date.now()+30*86400000)});
+await Task.create([{title:'Create dashboard wireframe',project:p._id,assignedTo:emps[2]._id,priority:'High',status:'In Progress',dueDate:new Date(Date.now()+5*86400000)},{title:'Review requirements',project:p._id,assignedTo:emps[1]._id,status:'Completed'}]);
+console.log('Seed complete');await mongoose.disconnect();
